@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { configureStore } from '@reduxjs/toolkit';
-import { catalogApi } from '../../posts/api/catalogApi';
+import { catalogApi } from '../../catalog/api/catalogApi';
+import catalogUiReducer from '../../catalog/model/catalogUiSlice';
 import { favoriteDemoService } from '../api/favoriteDemoService';
 import { toggleFavorite } from './favoriteCommand';
 import favoritesReducer from './favoritesSlice';
@@ -10,6 +11,7 @@ function createTestStore() {
   return configureStore({
     reducer: {
       favorites: favoritesReducer,
+      catalogUi: catalogUiReducer,
       [catalogApi.reducerPath]: catalogApi.reducer,
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(catalogApi.middleware),

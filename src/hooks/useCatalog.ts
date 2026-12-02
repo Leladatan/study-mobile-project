@@ -1,16 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { DEFAULT_PAGE_SIZE, FULL_PAGE_SIZE } from '../api/countries/countriesApi';
-import { useAppDispatch } from '../app/hooks';
-import { DEMO_TOPICS } from '../data/fixtures';
-import { catalogApi, useGetTopicsQuery } from '../features/posts/api/catalogApi';
+import {
+  catalogApi,
+  useGetTopicsQuery,
+} from '../features/catalog/api/catalogApi';
+import {
+  catalogUiActions,
+  type CatalogSource,
+} from '../features/catalog/model/catalogUiSlice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { REGION_NAMES, RegionCode, type Topic } from '../types/topic';
-import { catalogMemory } from './catalogMemory';
 
 const SEARCH_DELAY = 300;
 
 export type CatalogStatus = 'loading' | 'success' | 'error';
-
-export type CatalogSource = 'network' | 'demo';
+export type { CatalogSource };
 
 export type RegionOption = {
   code: RegionCode;
@@ -24,19 +28,17 @@ const REGION_OPTIONS: RegionOption[] = Object.values(RegionCode)
 export function useCatalog() {
   const dispatch = useAppDispatch();
 
-  const [query, setQuery] = useState(catalogMemory.query);
-  const [appliedQuery, setAppliedQuery] = useState(catalogMemory.query);
-  const [regionCode, setRegionCode] = useState<RegionCode | null>(catalogMemory.regionCode);
+  const query = useAppSelector((s) => s.catalogUi.query);
+  const appliedQuery = useAppSelector((s) => s.catalogUi.appliedQuery);
+  const regionCode = useAppSelector((s) => s.catalogUi.regionCode);
+  const pageArg = useAppSelector((s) => s.catalogUi.page);
+  const perPageArg = useAppSelector((s) => s.catalogUi.perPage);
+  const source = useAppSelector((s) => s.catalogUi.source);
+  const demoItems = useAppSelector((s) => s.catalogUi.demoItems);
+  const active = useAppSelector((s) => s.catalogUi.active);
+  const storedOffset = useAppSelector((s) => s.catalogUi.scrollOffset);
 
-  const [pageArg, setPageArg] = useState(catalogMemory.page);
-  const [perPageArg, setPerPageArg] = useState(DEFAULT_PAGE_SIZE);
-
-  const [source, setSource] = useState<CatalogSource>('network');
-  const [active, setActive] = useState(catalogMemory.loaded);
-  const [demoItems, setDemoItems] = useState<Topic[]>([]);
-
-  const scrollOffset = useRef(catalogMemory.offset);
-  const activated = useRef(catalogMemory.loaded);
+  const scrollOffset = useRef(storedOffset);
 
   const {
     data,
@@ -51,11 +53,11 @@ export function useCatalog() {
     { skip: !active || source !== 'network' },
   );
 
-  const networkItems = data?.items ?? (catalogMemory.loaded ? catalogMemory.items : []);
+  const networkItems = data?.items ?? [];
   const items = source === 'demo' ? demoItems : networkItems;
-  const page = source === 'demo' ? 1 : (data?.page ?? catalogMemory.page);
-  const pages = source === 'demo' ? 1 : (data?.pages ?? catalogMemory.pages);
-  const total = source === 'demo' ? demoItems.length : (data?.total ?? catalogMemory.total);
+  const page = source === 'demo' ? 1 : (data?.page ?? pageArg);
+  const pages = source === 'demo' ? 1 : (data?.pages ?? 1);
+  const total = source === 'demo' ? demoItems.length : (data?.total ?? 0);
 
   const status: CatalogStatus =
     source === 'demo'
@@ -66,9 +68,7 @@ export function useCatalog() {
           ? 'error'
           : isSuccess || networkItems.length > 0
             ? 'success'
-            : isLoading
-              ? 'loading'
-              : 'loading';
+            : 'loading';
 
   const errorMessage =
     source === 'network' && isError && error && 'message' in error
@@ -76,86 +76,76 @@ export function useCatalog() {
       : null;
 
   const hasMore = source === 'network' && status === 'success' && page < pages;
-  const loadingMore = source === 'network' && isFetching && !isLoading && networkItems.length > 0;
+  const loadingMore =
+    source === 'network' && isFetching && !isLoading && networkItems.length > 0;
   const moreError =
     source === 'network' && isError && networkItems.length > 0 ? errorMessage : null;
 
   useEffect(() => {
-    catalogMemory.query = query;
-    catalogMemory.regionCode = regionCode;
-    catalogMemory.items = items;
-    catalogMemory.page = page;
-    catalogMemory.pages = pages;
-    catalogMemory.total = total;
-    catalogMemory.loaded = source === 'network' && status === 'success';
-  });
-
-  useEffect(() => {
-    const timer = setTimeout(() => setAppliedQuery(query), SEARCH_DELAY);
+    const timer = setTimeout(() => {
+      dispatch(catalogUiActions.setAppliedQuery(query));
+    }, SEARCH_DELAY);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [dispatch, query]);
+
+  const setQuery = useCallback(
+    (value: string) => {
+      dispatch(catalogUiActions.setQuery(value));
+    },
+    [dispatch],
+  );
 
   const activate = useCallback(() => {
-    if (activated.current) return;
-    activated.current = true;
-    setActive(true);
-  }, []);
+    dispatch(catalogUiActions.activate());
+  }, [dispatch]);
 
-  const rememberOffset = useCallback((offset: number) => {
-    scrollOffset.current = offset;
-    catalogMemory.offset = offset;
-  }, []);
+  const rememberOffset = useCallback(
+    (offset: number) => {
+      scrollOffset.current = offset;
+      dispatch(catalogUiActions.setScrollOffset(offset));
+    },
+    [dispatch],
+  );
 
   const selectRegion = useCallback(
     (code: RegionCode | null) => {
-      if (code === regionCode) return;
-      setRegionCode(code);
-      setPageArg(1);
-      setPerPageArg(DEFAULT_PAGE_SIZE);
-      if (source === 'network') {
-        catalogMemory.items = [];
-        catalogMemory.loaded = false;
-      }
+      dispatch(catalogUiActions.setRegion(code));
     },
-    [regionCode, source],
+    [dispatch],
   );
 
   const retry = useCallback(() => {
-    setPageArg(1);
-    setPerPageArg(DEFAULT_PAGE_SIZE);
+    dispatch(
+      catalogUiActions.setPaging({ page: 1, perPage: DEFAULT_PAGE_SIZE }),
+    );
     void refetch();
-  }, [refetch]);
+  }, [dispatch, refetch]);
 
   const useDemoData = useCallback(() => {
-    setSource('demo');
-    setDemoItems(DEMO_TOPICS);
-  }, []);
+    dispatch(catalogUiActions.useDemo());
+  }, [dispatch]);
 
   const useNetworkData = useCallback(() => {
-    setSource('network');
-    setPageArg(1);
-    setPerPageArg(DEFAULT_PAGE_SIZE);
-    setActive(true);
-    activated.current = true;
-  }, []);
+    dispatch(catalogUiActions.useNetwork());
+  }, [dispatch]);
 
   const loadMore = useCallback(() => {
     if (!hasMore || isFetching) return;
-    setPerPageArg(DEFAULT_PAGE_SIZE);
-    setPageArg(page + 1);
-  }, [hasMore, isFetching, page]);
+    dispatch(
+      catalogUiActions.setPaging({ page: page + 1, perPage: DEFAULT_PAGE_SIZE }),
+    );
+  }, [dispatch, hasMore, isFetching, page]);
 
   const loadAll = useCallback(() => {
     if (!hasMore || isFetching) return;
-    setPageArg(1);
-    setPerPageArg(FULL_PAGE_SIZE);
-  }, [hasMore, isFetching]);
+    dispatch(
+      catalogUiActions.setPaging({ page: 1, perPage: FULL_PAGE_SIZE }),
+    );
+  }, [dispatch, hasMore, isFetching]);
 
   const resetFilters = useCallback(() => {
-    setQuery('');
-    setAppliedQuery('');
-    selectRegion(null);
-  }, [selectRegion]);
+    dispatch(catalogUiActions.resetFilters());
+  }, [dispatch]);
 
   const visibleTopics = useMemo<Topic[]>(() => {
     const needle = appliedQuery.trim().toLowerCase();
@@ -225,4 +215,11 @@ export function useCatalog() {
     rememberOffset,
     activate,
   };
+}
+
+export function useWarmCatalog(enabled: boolean) {
+  useGetTopicsQuery(
+    { page: 1, perPage: FULL_PAGE_SIZE, region: null },
+    { skip: !enabled },
+  );
 }

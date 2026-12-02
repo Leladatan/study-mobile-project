@@ -1,5 +1,5 @@
 import { nanoid } from '@reduxjs/toolkit';
-import type { AppDispatch, RootState } from '../../../app/store';
+import type { AppDispatch, RootState } from '../../../store/store';
 import { favoriteDemoService } from '../api/favoriteDemoService';
 import { failed, started, succeeded } from './favoritesSlice';
 

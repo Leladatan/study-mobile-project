@@ -1,4 +1,4 @@
-import { FavoritesScreen } from '../../src/features/favorites/ui/FavoritesScreen';
+import { FavoritesScreen } from '../../src/screens/FavoritesScreen';
 
 export default function FavoritesRoute() {
   return <FavoritesScreen />;

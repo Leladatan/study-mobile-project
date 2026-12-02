@@ -11,12 +11,11 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { RegionFilter } from '../components/RegionFilter';
 import { SearchField } from '../components/SearchField';
 import { TopicCard } from '../components/TopicCard';
 import { DEMO_NOTE } from '../data/fixtures';
-import { favoriteDemoService } from '../features/favorites/api/favoriteDemoService';
 import { toggleFavorite } from '../features/favorites/model/favoriteCommand';
 import {
   selectFavoriteCount,
@@ -24,7 +23,7 @@ import {
   selectIsFavorite,
   selectIsFavoritePending,
 } from '../features/favorites/model/selectors';
-import { useCatalogState } from '../hooks/CatalogProvider';
+import { useCatalog } from '../hooks/useCatalog';
 import { colors, radius, spacing, tabBarSpace } from '../theme';
 import type { Topic } from '../types/topic';
 
@@ -51,7 +50,6 @@ function CatalogTopicCard({
       onToggleFavorite={(id) => {
         void dispatch(toggleFavorite(id));
       }}
-      onFailNext={(id) => favoriteDemoService.failNext(id)}
       favorite={favorite}
       pending={pending}
       errorMessage={errorMessage}
@@ -87,7 +85,7 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
     scrollOffset,
     rememberOffset,
     activate,
-  } = useCatalogState();
+  } = useCatalog();
 
   const favoriteCount = useAppSelector(selectFavoriteCount);
 
@@ -140,14 +138,6 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
       <View>
         <Text style={styles.brand}>WorldDex</Text>
         <Text style={styles.tagline}>Справочник стран мира</Text>
-      </View>
-
-      <View style={styles.serviceNote}>
-        <Text style={styles.serviceTitle}>Учебный сервис: без сохранения</Text>
-        <Text style={styles.serviceText}>
-          Избранное живёт только в текущем запуске. Кнопка «Ошибка следующего изменения» на
-          карточке один раз отклоняет подтверждение — для проверки отката.
-        </Text>
       </View>
 
       {source === 'demo' ? (
@@ -307,9 +297,9 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
       keyExtractor={keyExtractor}
       onLayout={activate}
       onContentSizeChange={restoreOffset}
-      ListHeaderComponent={header}
-      ListEmptyComponent={listEmpty}
-      ListFooterComponent={footer}
+      ListHeaderComponent={header ?? undefined}
+      ListEmptyComponent={listEmpty ?? undefined}
+      ListFooterComponent={footer ?? undefined}
       ItemSeparatorComponent={Separator}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
       keyboardShouldPersistTaps="handled"
@@ -343,24 +333,6 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 15,
-    color: colors.textMuted,
-  },
-  serviceNote: {
-    gap: spacing.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-  },
-  serviceTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  serviceText: {
-    fontSize: 13,
-    lineHeight: 18,
     color: colors.textMuted,
   },
   demo: {

@@ -3,19 +3,21 @@
 ## Цепочка вызовов
 
 ```
-экран / RTK Query  →  apiManager  →  transportService  →  сеть
+экран → useCatalog / useTopic → RTK Query → apiManager → transportService → сеть
 ```
 
 | Уровень | За что отвечает | Файлы |
 | --- | --- | --- |
-| Приложение | экран, локальный UI, избранное | `src/screens/`, `src/hooks/`, `src/features/` |
-| RTK Query | кэш запросов и статусы | `src/features/posts/api/catalogApi.ts` |
-| apiManager | методы по темам, DTO, проверка и преобразование | `src/api/` |
-| transportService | общий `fetch`, таймаут, отмена, ошибки и логи | `src/shared/api/` |
-| Сеть | HTTPS и удалённый API | `api.worldbank.org/v2` |
+| Приложение | экраны только рисуют UI | `src/screens/`, `src/features/*/ui` |
+| Фасады | единая точка входа в store | `src/hooks/useCatalog.ts`, `useTopic.ts` |
+| Redux UI | поиск, регион, page, scroll | `src/features/catalog/model/catalogUiSlice.ts` |
+| RTK Query | кэш ответов API | `src/features/catalog/api/catalogApi.ts` |
+| apiManager | методы, DTO, проверка | `src/api/` |
+| transportService | `fetch`, таймаут, отмена, логи | `src/shared/api/` |
+| Сеть | HTTPS | `api.worldbank.org/v2` |
 
-Правило простое: **`fetch` вызывается только в `transportService`.** Экраны подписываются
-на RTK Query; `queryFn` зовёт `apiManager`, а он — транспорт. `fetchBaseQuery` не используется.
+Правило: **`fetch` только в `transportService`.** Экраны не импортируют `catalogApi` hooks
+и `apiManager`. `queryFn` зовёт `apiManager`. `fetchBaseQuery` не используется.
 Проверяется поиском по проекту:
 
 ```bash
@@ -26,7 +28,7 @@ grep -rn "fetch(" src --include=*.ts --include=*.tsx
 
 ## Как проходит один запрос
 
-1. `CatalogScreen` / `useCatalog` подписывается на `useGetTopicsQuery`.
+1. `CatalogScreen` вызывает `useCatalog`; хук читает `catalogUi` и подписывается на `getTopics`.
 2. `catalogApi.queryFn` вызывает `apiManager.countries.list({ page, region, signal })`.
 3. `countriesApi` собирает путь `/country?format=json&page=1&per_page=50`, заводит `requestId`
    и передаёт запрос в `transportService.requestJson`.
@@ -34,7 +36,7 @@ grep -rn "fetch(" src --include=*.ts --include=*.tsx
    контроллером, пишет `http.start`, делает `fetch`, проверяет `response.ok`, разбирает тело
    и пишет `http.end`.
 5. `countriesApi` проверяет форму ответа (`parseCountryPage`) и превращает DTO в `Topic[]`.
-6. RTK Query кладёт результат в кэш; `useCatalog` применяет локальный поиск и порции UI.
+6. RTK Query кладёт результат в кэш; `useCatalog` фильтрует по поиску из `catalogUi`.
 
 Транспорт ничего не знает про страны: он возвращает `unknown`. Знание о полях живёт в модуле API.
 

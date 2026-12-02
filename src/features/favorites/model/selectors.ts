@@ -1,6 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
-import type { RootState } from '../../../app/store';
-import { catalogApi } from '../../posts/api/catalogApi';
+import type { RootState } from '../../../store/store';
+import { catalogApi } from '../../catalog/api/catalogApi';
 import type { Topic } from '../../../types/topic';
 
 const selectSelected = (state: RootState) => state.favorites.selected;

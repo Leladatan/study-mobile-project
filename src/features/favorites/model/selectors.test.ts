@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { RootState } from '../../../app/store';
+import type { RootState } from '../../../store/store';
 import {
   selectFavoriteCount,
   selectFavoriteIds,

@@ -98,17 +98,14 @@ export function normalizeCountryId(value: unknown): string | undefined {
 
 | Состояние | Где живёт | Что с ним при возврате |
 | --- | --- | --- |
-| запрос, фильтр, позиция прокрутки | `useCatalog` + `catalogMemory` | сохраняется в рамках запуска |
-| загруженные страницы каталога | кэш RTK Query | сохраняется, пока жив store |
+| запрос, фильтр, позиция прокрутки | `catalogUi` в Redux | сохраняется, пока жив store |
+| загруженные страницы каталога | кэш RTK Query (`catalogApi`) | сохраняется, пока жив store |
 | избранное (id, pending, ошибки) | `favoritesSlice` | общее для вкладок и карточки |
-| данные карточки | `useGetTopicByIdQuery` | кэш RTK Query / повторный запрос |
+| данные карточки | `useTopic` → RTK `getTopicById` | кэш RTK Query / повторный запрос |
 | текущий адрес и история | Expo Router | сохраняется |
 
-Локальный UI каталога по-прежнему поднимается через `CatalogProvider`. Серверные данные и
-избранное живут в Redux store (`src/app/store.ts`), который создаётся один раз на запуск.
-
-На вебе remount дерева маршрутов больше не обнуляет избранное и кэш API: они в store.
-`catalogMemory` по-прежнему страхует черновик поиска и offset.
+Всё состояние приложения — в одном Redux store (`src/store/store.ts`): `favorites`,
+`catalogUi`, `catalogApi`. Экраны ходят туда через `useCatalog` / `useTopic`.
 
 При перезапуске приложения store очищается: на диск ничего не пишется.
 
@@ -117,8 +114,8 @@ export function normalizeCountryId(value: unknown): string | undefined {
 ```
 TopicCard → router.push({ pathname: '/topic/[id]', params: { id } })
           → app/topic/[id].tsx: normalizeCountryId(params.id)
-          → TopicScreen → useTopic → useGetTopicByIdQuery
-          → catalogApi.queryFn → apiManager.countries.getById + getPopulation
+          → TopicScreen → useTopic → catalogApi.getTopicById
+          → queryFn → apiManager.countries.getById + getPopulation
           → transportService.requestJson()
           → https://api.worldbank.org/v2/country/JPN
 ```

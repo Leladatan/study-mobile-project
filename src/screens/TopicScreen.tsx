@@ -8,8 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { favoriteDemoService } from '../features/favorites/api/favoriteDemoService';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toggleFavorite } from '../features/favorites/model/favoriteCommand';
 import {
   selectFavoriteError,
@@ -97,7 +96,9 @@ function TopicDetails({ topic }: { topic: Topic }) {
         </View>
 
         <Pressable
-          onPress={pending ? undefined : () => void dispatch(toggleFavorite(topic.id))}
+          onPress={() => {
+            if (!pending) void dispatch(toggleFavorite(topic.id));
+          }}
           disabled={pending}
           hitSlop={8}
           accessibilityRole="button"
@@ -117,19 +118,7 @@ function TopicDetails({ topic }: { topic: Topic }) {
         </Pressable>
       </View>
 
-      <Text style={styles.serviceNote}>Учебный сервис: без сохранения</Text>
-
       {errorMessage !== undefined ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
-
-      {!pending ? (
-        <Pressable
-          onPress={() => favoriteDemoService.failNext(topic.id)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Ошибка следующего изменения">
-          <Text style={styles.failNext}>Ошибка следующего изменения</Text>
-        </Pressable>
-      ) : null}
 
       {topic.description !== undefined ? (
         <Text style={styles.description}>{topic.description}</Text>
@@ -253,18 +242,9 @@ const styles = StyleSheet.create({
   favoriteIconActive: {
     color: colors.surface,
   },
-  serviceNote: {
-    fontSize: 12,
-    color: colors.textMuted,
-  },
   errorText: {
     fontSize: 13,
     color: '#B91C1C',
-  },
-  failNext: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
   },
   description: {
     fontSize: 14,

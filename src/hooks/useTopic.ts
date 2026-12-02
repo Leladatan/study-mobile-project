@@ -1,5 +1,5 @@
+import { useGetTopicByIdQuery } from '../features/catalog/api/catalogApi';
 import { ApiError, ApiErrorCode } from '../shared/api/errors';
-import { useGetTopicByIdQuery } from '../features/posts/api/catalogApi';
 import type { Topic } from '../types/topic';
 
 export type TopicStatus = 'loading' | 'success' | 'error';
@@ -8,9 +8,8 @@ const MISSING_ID = new ApiError(ApiErrorCode.InvalidId, 'Код страны н�
 
 export function useTopic(id: string | undefined) {
   const skip = id === undefined;
-  const { data, error, isLoading, isError, isSuccess, refetch } = useGetTopicByIdQuery(id ?? '', {
-    skip,
-  });
+  const { data, error, isLoading, isFetching, isError, isSuccess, refetch } =
+    useGetTopicByIdQuery(id ?? '', { skip });
 
   if (id === undefined) {
     return {
@@ -19,6 +18,7 @@ export function useTopic(id: string | undefined) {
       error: MISSING_ID,
       errorMessage: MISSING_ID.message,
       retry: () => undefined,
+      isFetching: false,
     };
   }
 
@@ -50,6 +50,7 @@ export function useTopic(id: string | undefined) {
     status,
     error: apiError,
     errorMessage,
+    isFetching,
     retry: () => {
       void refetch();
     },

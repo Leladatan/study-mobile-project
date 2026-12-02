@@ -31,7 +31,7 @@
 
 ## Стек
 
-- React Native 0.86, Expo SDK 57
+- React Native 0.88, Expo SDK 58
 - Expo Router — навигация по структуре папок
 - Redux Toolkit + RTK Query — глобальное состояние и серверный кэш
 - TypeScript
@@ -100,40 +100,23 @@ Base URL можно переопределить переменной `EXPO_PUBL
 Запрос всегда идёт по одной цепочке:
 
 ```
-экран / RTK Query  →  apiManager  →  transportService  →  сеть
+экран → useCatalog / useTopic → RTK Query → apiManager → transportService → сеть
 ```
 
-`fetch` вызывается только в `transportService`. Проверить можно поиском:
-
-```bash
-grep -rn "fetch(" src --include=*.ts --include=*.tsx
-```
-
-Подробный разбор — в [docs/architecture.md](docs/architecture.md).
+`fetch` вызывается только в `transportService`. Экраны не импортируют hooks из `catalogApi`
+и не зовут `apiManager` напрямую. Подробный разбор — в [docs/architecture.md](docs/architecture.md).
 
 ## Карта состояния
 
 | Данные | Где живут | Срок жизни | Как меняются |
 | --- | --- | --- | --- |
-| Черновик поиска, регион, позиция списка | `useState` в `useCatalog` + `catalogMemory` | текущий запуск; переживают remount маршрутов | ввод и жесты на каталоге |
-| Выбранные id, pending, ошибка по id | `favoritesSlice` | текущий процесс; после перезапуска пусто | только через `toggleFavorite` |
-| Карточки, ответы API, статус запроса | кэш RTK Query (`catalogApi`) | пока есть подписчики / до перезапуска | `getTopics` / `getTopicById` через `apiManager` |
-| Число и список избранного | selectors | вычисляются при каждом чтении | не хранятся в store |
-| Данные между запусками | будущее локальное хранилище | за границами Sprint 5 | — |
+| Поиск, регион, page, scroll | `catalogUi` slice | до перезапуска | `useCatalog` → actions |
+| Выбранные id, pending, ошибка | `favoritesSlice` | до перезапуска | `toggleFavorite` |
+| Ответы API (список, карточка) | кэш RTK Query (`catalogApi`) | пока есть подписчики / до перезапуска | `queryFn` → `apiManager` |
+| Число и список избранного | selectors | вычисляются | не хранятся отдельно |
 
-Флаг избранного определяется только по `selected` в `favoritesSlice`. Отдельного `isFavorite`
-в `Topic` и в ответе API нет.
-
-### Избранное и учебный сервис
-
-Избранное **не сохраняется** на диск и не уходит на сервер. `favoriteDemoService.set` ждёт
-700 мс и подтверждает операцию. Чтобы проверить откат:
-
-1. На карточке нажмите «Ошибка следующего изменения».
-2. Сразу нажмите ★ — значение мелькнёт, затем вернётся назад с сообщением.
-3. Повтор без новой кнопки ошибки проходит успешно.
-
-Пока операция `pending` для id, кнопка ★ недоступна на всех экранах.
+Флаг избранного — только `selected` в `favoritesSlice`. Избранное **не** пишется на диск:
+`favoriteDemoService.set` подтверждает операцию через 700 мс (для optimistic UI).
 
 ## Как смотреть логи
 
@@ -153,28 +136,23 @@ grep -rn "fetch(" src --include=*.ts --include=*.tsx
 
 ```
 worlddex/
-├── app/                                 маршруты и только они
-│   ├── _layout.tsx                      Provider + Stack
-│   ├── (tabs)/_layout.tsx               вкладки
-│   ├── (tabs)/index.tsx                 каталог, адрес /
-│   ├── (tabs)/favorites.tsx             избранное, адрес /favorites
-│   ├── (tabs)/about.tsx                 о приложении, адрес /about
-│   ├── topic/[id].tsx                   карточка, адрес /topic/JPN
-│   └── +not-found.tsx                   неизвестный адрес
+├── app/                                 маршруты
+│   ├── _layout.tsx                      Redux Provider + Stack
+│   ├── (tabs)/                          каталог, избранное, о приложении
+│   └── topic/[id].tsx                   карточка
 ├── src/
-│   ├── app/                             store.ts, hooks.ts
+│   ├── store/                           configureStore, typed hooks
 │   ├── features/
-│   │   ├── posts/api/catalogApi.ts      RTK Query поверх apiManager
-│   │   └── favorites/                   slice, команда, selectors, demo-сервис, UI
-│   ├── shared/api/                      transportService, logger, errors
+│   │   ├── catalog/
+│   │   │   ├── api/catalogApi.ts        RTK Query → apiManager
+│   │   │   └── model/catalogUiSlice.ts  поиск, регион, page, scroll
+│   │   └── favorites/                   slice, команда, selectors (без экрана)
+│   ├── hooks/                           useCatalog, useTopic, useWarmCatalog
 │   ├── api/                             apiManager, countriesApi, DTO
-│   ├── hooks/                           useCatalog (локальный UI), useTopic
-│   ├── screens/                         Catalog, Topic, About
-│   ├── components/                      TopicCard, SearchField, RegionFilter
-│   ├── types/topic.ts
-│   ├── data/
-│   └── theme.ts
-├── assets/
+│   ├── shared/api/                      transportService, logger, errors
+│   ├── screens/                         Catalog, Favorites, Topic, About
+│   ├── components/
+│   ├── types/  data/  theme.ts
 ├── docs/
 └── reports/
 ```

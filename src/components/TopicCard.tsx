@@ -8,7 +8,6 @@ export type TopicCardProps = {
   topic: Topic;
   onPress: (id: Topic['id']) => void;
   onToggleFavorite?: (id: Topic['id']) => void;
-  onFailNext?: (id: Topic['id']) => void;
   featured?: boolean;
   favorite?: boolean;
   pending?: boolean;
@@ -19,7 +18,6 @@ function TopicCardView({
   topic,
   onPress,
   onToggleFavorite,
-  onFailNext,
   featured = false,
   favorite = false,
   pending = false,
@@ -66,7 +64,9 @@ function TopicCardView({
         </View>
 
         <Pressable
-          onPress={toggleDisabled ? undefined : () => onToggleFavorite(topic.id)}
+          onPress={() => {
+            if (!toggleDisabled) onToggleFavorite(topic.id);
+          }}
           disabled={toggleDisabled}
           hitSlop={12}
           accessibilityRole="button"
@@ -107,16 +107,6 @@ function TopicCardView({
 
       {errorMessage !== undefined ? (
         <Text style={styles.errorText}>{errorMessage}</Text>
-      ) : null}
-
-      {onFailNext !== undefined && !pending ? (
-        <Pressable
-          onPress={() => onFailNext(topic.id)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Ошибка следующего изменения">
-          <Text style={styles.failNext}>Ошибка следующего изменения</Text>
-        </Pressable>
       ) : null}
     </Pressable>
   );
@@ -242,10 +232,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: '#B91C1C',
-  },
-  failNext: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textMuted,
   },
 });

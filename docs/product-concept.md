@@ -7,7 +7,7 @@
 | Название | WorldDex |
 | Тема | Страны мира: столица, регион, население, уровень дохода, флаг |
 | Платформа | Android (основная), iOS и браузер |
-| Стек | React Native 0.86, Expo SDK 57, TypeScript |
+| Стек | React Native 0.88, Expo SDK 58, TypeScript |
 
 ## Проблема
 
