@@ -102,6 +102,7 @@ export function normalizeCountryId(value: unknown): string | undefined {
 | загруженные страницы каталога | кэш RTK Query (`catalogApi`) | сохраняется, пока жив store |
 | избранное (id, pending, ошибки) | `favoritesSlice` | общее для вкладок и карточки |
 | данные карточки | `useTopic` → RTK `getTopicById` | кэш RTK Query / повторный запрос |
+| фото, геометка, напоминание | AsyncStorage `card-platform:v1:<id>` | между запусками |
 | текущий адрес и история | Expo Router | сохраняется |
 
 Всё состояние приложения — в одном Redux store (`src/store/store.ts`): `favorites`,
@@ -136,6 +137,24 @@ TopicCard → router.push({ pathname: '/topic/[id]', params: { id } })
 Проверялось в браузере после чистого старта: адрес `http://localhost:8081/topic/JPN` открывает
 карточку Японии с населением, списка в фоне не загружает, и показывает кнопку «В каталог»,
 потому что истории нет.
+
+## Уведомления и Share
+
+Уведомление и системный Share используют тот же маршрут, что и обычный переход в карточку.
+Никакого отдельного экрана для уведомлений нет.
+
+| Вход | Что происходит |
+| --- | --- |
+| нажатие на уведомление | корневой layout читает ответ, проверяет `kind` и `cardId`, делает `router.push` |
+| холодный запуск | `getLastNotificationResponse()` отдаёт последний ответ |
+| Share | `Linking.createURL('/topic/<id>')`, затем `Share.share` |
+
+Обработчик стоит в `app/_layout.tsx` и ждёт готовности навигации. Один и тот же ответ отсекается
+по ключу `identifier + actionIdentifier` в коротком окне, а после обработки очищается через
+`clearLastNotificationResponse()`. Поэтому слушатель и начальная проверка не делают два перехода.
+
+В Expo Go ссылка выглядит как `exp://ХОСТ:8081/--/topic/JPN`. В development build с зарегистрированной
+схемой — `worlddex://topic/JPN`.
 
 ## Ошибки навигации
 
