@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { PlatformSection } from '../components/PlatformSection';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toggleFavorite } from '../features/favorites/model/favoriteCommand';
 import {
@@ -58,7 +59,12 @@ export function TopicScreen({ id, showHomeLink = false, onHome }: TopicScreenPro
         </View>
       ) : null}
 
-      {status === 'success' && topic !== null ? <TopicDetails topic={topic} /> : null}
+      {status === 'success' && topic !== null ? (
+        <>
+          <TopicDetails topic={topic} />
+          <PlatformSection key={topic.id} cardId={topic.id} cardTitle={topic.title} />
+        </>
+      ) : null}
     </ScrollView>
   );
 }

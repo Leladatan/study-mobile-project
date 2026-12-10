@@ -3,7 +3,7 @@
     "name": "WorldDex",
     "slug": "worlddex",
     "description": "Мобильный справочник стран мира: столица, регион, уровень дохода, население и флаг по данным World Bank Open Data.",
-    "version": "0.5.0",
+    "version": "0.7.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -27,7 +27,22 @@
     "scheme": "worlddex",
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Камера нужна, чтобы сделать фото для карточки страны.",
+          "photosPermission": "Выберите фото для карточки страны.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Геолокация нужна, чтобы добавить геометку к карточке."
+        }
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true

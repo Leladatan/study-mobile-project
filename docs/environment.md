@@ -14,27 +14,37 @@
 
 | Пакет | Версия | Зачем |
 | --- | --- | --- |
-| `expo` | 57.0.30 | Expo SDK |
+| `expo` | 58.0.26 | Expo SDK |
 | `react-native` | 0.88.1 | |
-| `react` | 19.2.3 | |
-| `expo-status-bar` | 57.0.1 | статус-бар |
-| `react-dom` | 19.2.3 | запуск в браузере |
-| `react-native-web` | 0.21.2 | запуск в браузере |
-| `@expo/metro-runtime` | 57.0.16 | запуск в браузере |
-| `expo-router` | 57.0.28 | навигация по структуре папок |
-| `react-native-safe-area-context` | 5.7.0 | безопасные отступы |
-| `react-native-screens` | 4.26.0 | нативные экраны |
-| `expo-linking` | 57.0.13 | прямые ссылки |
-| `expo-constants` | 57.0.22 | конфигурация приложения |
+| `react` | 19.3.0 | |
+| `expo-status-bar` | 58.0.5 | статус-бар |
+| `react-dom` | 19.3.0 | запуск в браузере |
+| `react-native-web` | 0.21.4 | запуск в браузере |
+| `@expo/metro-runtime` | 58.0.17 | запуск в браузере |
+| `expo-router` | 58.0.32 | навигация по структуре папок |
+| `react-native-safe-area-context` | 5.11.1 | безопасные отступы |
+| `react-native-screens` | 4.30.1 | нативные экраны |
+| `expo-linking` | 58.0.17 | прямые ссылки |
+| `expo-constants` | 58.0.16 | конфигурация приложения |
+| `expo-image-picker` | ~58.0.10 | камера и выбор фото |
+| `expo-location` | ~58.0.24 | геометка |
+| `expo-notifications` | ~58.1.11 | локальные напоминания |
+| `expo-file-system` | ~58.0.17 | копия фото в документах |
+| `@react-native-async-storage/async-storage` | 2.2.0 | метаданные карточки |
 | `typescript` | 6.0.3 | проверка типов |
-| `@types/react` | 19.2.18 | типы React |
-| `eslint` | 9.39.5 | линтер |
-| `eslint-config-expo` | 57.0.2 | правила ESLint для Expo |
+| `@types/react` | ~19.3.0 | типы React |
+| `eslint` | ^9.0.0 | линтер |
+| `eslint-config-expo` | ~58.0.4 | правила ESLint для Expo |
 | `tsx` | 4.23.15 | запуск тестов на TypeScript |
 | `@types/node` | 26.6.5 | типы для тестов |
 
 Сеть на `fetch` внутри `transportService`. Глобальное состояние — Redux Toolkit и RTK Query;
-локальный UI каталога по-прежнему на хуках.
+локальный UI каталога по-прежнему на хуках. Платформенные данные карточки (фото, геометка,
+напоминание) лежат в AsyncStorage и не проходят через сетевой слой.
+
+Камера, геолокация и локальные уведомления требуют нативных модулей. В Expo Go на iPhone они
+работают, но схема `worlddex://` и итоговые `Info.plist` / `AndroidManifest.xml` проверяются
+только в development build.
 
 Проект создан командой:
 
@@ -56,8 +66,8 @@ npx create-expo-app@latest worlddex --template blank-typescript
 | --- | --- | --- |
 | Типы | `npm run typecheck` | без ошибок |
 | Линтер | `npm run lint` | 0 ошибок, 0 предупреждений |
-| Тесты | `npm test` | 26 тестов проходят |
-| Конфигурация Expo | `npm run doctor` | 21/21 |
+| Тесты | `npm test` | 62 теста проходят |
+| Конфигурация Expo | `npm run doctor` | проверяется командой |
 
 Тесты запускаются через `tsx`, потому что исходники импортируются без расширения `.ts`,
 как того требует сборщик Metro, а Node такие импорты сам не разрешает.
