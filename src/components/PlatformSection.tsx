@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCardPlatform, type PlatformAction } from '../hooks/useCardPlatform';
 import { photoExists, photoUri } from '../features/platform/services/photoService';
-import { colors, radius, spacing } from '../theme';
+import { radius, spacing, useThemeStyles, type AppTheme } from '../theme';
 
 type PlatformSectionProps = {
   cardId: string;
@@ -29,6 +29,7 @@ function formatAccuracy(value: number | null): string {
 }
 
 function MetaRow({ label, value }: { label: string; value: string }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -50,6 +51,7 @@ function ActionButton({
   primary?: boolean;
   danger?: boolean;
 }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -80,6 +82,7 @@ function busyLabel(busy: PlatformAction | null, action: PlatformAction, label: s
 }
 
 export function PlatformSection({ cardId, cardTitle }: PlatformSectionProps) {
+  const styles = useThemeStyles(createStyles);
   const {
     data,
     status,
@@ -298,120 +301,132 @@ export function PlatformSection({ cardId, cardTitle }: PlatformSectionProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  block: {
-    gap: spacing.sm,
-  },
-  blockTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  muted: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
-  value: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.text,
-  },
-  photo: {
-    width: '100%',
-    height: 220,
-    borderRadius: radius.md,
-    backgroundColor: colors.placeholder,
-  },
-  photoPlaceholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  separator: {
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  rowLabel: {
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  rowValue: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text,
-    textAlign: 'right',
-  },
-  button: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 40,
-    justifyContent: 'center',
-  },
-  buttonPrimary: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  buttonDanger: {
-    borderColor: '#FCA5A5',
-  },
-  buttonDisabled: {
-    opacity: 0.55,
-  },
-  buttonPressed: {
-    opacity: 0.65,
-  },
-  buttonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.accent,
-    textAlign: 'center',
-  },
-  buttonTextPrimary: {
-    color: colors.surface,
-  },
-  buttonTextDanger: {
-    color: '#B91C1C',
-  },
-  notice: {
-    gap: spacing.sm,
-    backgroundColor: '#FEF2F2',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: '#FECACA',
-    padding: spacing.md,
-  },
-  errorText: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#B91C1C',
-  },
-});
+function createStyles(theme: AppTheme) {
+  const { colors, fontFamily } = theme;
+
+  return StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.text,
+      fontFamily,
+    },
+    block: {
+      gap: spacing.sm,
+    },
+    blockTitle: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.text,
+      fontFamily,
+    },
+    muted: {
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    value: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.text,
+      fontFamily,
+    },
+    photo: {
+      width: '100%',
+      height: 220,
+      borderRadius: radius.md,
+      backgroundColor: colors.placeholder,
+    },
+    photoPlaceholder: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    actions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    separator: {
+      height: 1,
+      backgroundColor: colors.border,
+    },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+    },
+    rowLabel: {
+      fontSize: 13,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    rowValue: {
+      flex: 1,
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.text,
+      textAlign: 'right',
+      fontFamily,
+    },
+    button: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      minHeight: 40,
+      justifyContent: 'center',
+    },
+    buttonPrimary: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    buttonDanger: {
+      borderColor: colors.dangerBorder,
+    },
+    buttonDisabled: {
+      opacity: 0.55,
+    },
+    buttonPressed: {
+      opacity: 0.65,
+    },
+    buttonText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.accent,
+      textAlign: 'center',
+      fontFamily,
+    },
+    buttonTextPrimary: {
+      color: colors.onAccent,
+    },
+    buttonTextDanger: {
+      color: colors.danger,
+    },
+    notice: {
+      gap: spacing.sm,
+      backgroundColor: colors.dangerSoft,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.dangerBorder,
+      padding: spacing.md,
+    },
+    errorText: {
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.danger,
+      fontFamily,
+    },
+  });
+}

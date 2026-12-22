@@ -1,12 +1,15 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, type ColorValue } from 'react-native';
-import { colors } from '../../src/theme';
+import { typography, useAppTheme } from '../../src/theme';
 
 function TabIcon({ symbol, color }: { symbol: string; color: ColorValue }) {
   return <Text style={[styles.icon, { color }]}>{symbol}</Text>;
 }
 
 export default function TabsLayout() {
+  const theme = useAppTheme();
+  const { colors } = theme;
+
   return (
     <Tabs
       screenOptions={{
@@ -15,6 +18,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textFaint,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
         sceneStyle: { backgroundColor: colors.bg },
+        tabBarLabelStyle: { fontFamily: theme.fontFamily },
       }}>
       <Tabs.Screen
         name="index"
@@ -31,6 +35,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Настройки',
+          tabBarIcon: ({ color }) => <TabIcon symbol="⚙" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="about"
         options={{
           title: 'О приложении',
@@ -43,7 +54,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   icon: {
-    fontSize: 20,
+    fontSize: typography.sizes.xl,
     lineHeight: 24,
   },
 });

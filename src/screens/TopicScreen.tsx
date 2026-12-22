@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { FavoriteStar } from '../components/FavoriteStar';
 import { PlatformSection } from '../components/PlatformSection';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { toggleFavorite } from '../features/favorites/model/favoriteCommand';
@@ -19,7 +20,13 @@ import {
 import { useTopic } from '../hooks/useTopic';
 import { formatPopulation } from '../lib/format';
 import { describeApiError } from '../shared/api/errors';
-import { colors, radius, spacing } from '../theme';
+import {
+  radius,
+  spacing,
+  useAppTheme,
+  useThemeStyles,
+  type AppTheme,
+} from '../theme';
 import { INCOME_NAMES, type Topic } from '../types/topic';
 
 export type TopicScreenProps = {
@@ -30,6 +37,8 @@ export type TopicScreenProps = {
 
 export function TopicScreen({ id, showHomeLink = false, onHome }: TopicScreenProps) {
   const { topic, status, error, retry } = useTopic(id);
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -41,7 +50,7 @@ export function TopicScreen({ id, showHomeLink = false, onHome }: TopicScreenPro
 
       {status === 'loading' ? (
         <View style={styles.state}>
-          <ActivityIndicator color={colors.accent} />
+          <ActivityIndicator color={theme.colors.accent} />
           <Text style={styles.stateText}>Загружаем карточку…</Text>
         </View>
       ) : null}
@@ -73,6 +82,8 @@ function TopicDetails({ topic }: { topic: Topic }) {
   const [flagFailed, setFlagFailed] = useState(false);
   const showFlag = topic.imageUrl !== undefined && !flagFailed;
   const dispatch = useAppDispatch();
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const favorite = useAppSelector((state) => selectIsFavorite(state, topic.id));
   const pending = useAppSelector((state) => selectIsFavoritePending(state, topic.id));
   const errorMessage = useAppSelector((state) => selectFavoriteError(state, topic.id));
@@ -99,6 +110,9 @@ function TopicDetails({ topic }: { topic: Topic }) {
           <Text style={styles.code}>
             {topic.id} · {topic.iso2}
           </Text>
+          <Text style={[styles.favoriteStatus, favorite && styles.favoriteStatusActive]}>
+            {favorite ? 'В избранном' : 'Не в избранном'}
+          </Text>
         </View>
 
         <Pressable
@@ -117,9 +131,17 @@ function TopicDetails({ topic }: { topic: Topic }) {
             pressed && !pending && styles.favoriteButtonPressed,
           ]}>
           {pending ? (
-            <ActivityIndicator size="small" color={favorite ? colors.surface : colors.accent} />
+            <ActivityIndicator
+              size="small"
+              color={favorite ? theme.colors.onAccent : theme.colors.accent}
+            />
           ) : (
-            <Text style={[styles.favoriteIcon, favorite && styles.favoriteIconActive]}>★</Text>
+            <FavoriteStar
+              selected={favorite}
+              color={theme.colors.textFaint}
+              activeColor={theme.colors.onAccent}
+              size={20}
+            />
           )}
         </Pressable>
       </View>
@@ -156,6 +178,8 @@ function TopicDetails({ topic }: { topic: Topic }) {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useThemeStyles(createStyles);
+
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -164,150 +188,168 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-    gap: spacing.lg,
-  },
-  back: {
-    alignSelf: 'flex-start',
-  },
-  backText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  flag: {
-    width: '100%',
-    height: 160,
-    borderRadius: radius.md,
-    backgroundColor: colors.placeholder,
-    marginBottom: spacing.sm,
-  },
-  placeholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  placeholderText: {
-    fontSize: 20,
-    fontWeight: '700',
-    letterSpacing: 2,
-    color: colors.textFaint,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  titleBlock: {
-    flex: 1,
-    gap: 4,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  code: {
-    fontSize: 13,
-    color: colors.textFaint,
-    letterSpacing: 1,
-  },
-  favoriteButton: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  favoriteButtonActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  favoriteButtonPending: {
-    opacity: 0.7,
-  },
-  favoriteButtonPressed: {
-    opacity: 0.5,
-  },
-  favoriteIcon: {
-    fontSize: 20,
-    color: colors.textFaint,
-  },
-  favoriteIconActive: {
-    color: colors.surface,
-  },
-  errorText: {
-    fontSize: 13,
-    color: '#B91C1C',
-  },
-  description: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.textMuted,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.sm,
-  },
-  rowLabel: {
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  rowValue: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text,
-    textAlign: 'right',
-  },
-  state: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xxl,
-  },
-  stateTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  stateText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  action: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-  primaryButton: {
-    marginTop: spacing.sm,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-  },
-  primaryButtonText: {
-    color: colors.surface,
-    fontWeight: '600',
-    fontSize: 15,
-  },
-});
+function createStyles(theme: AppTheme) {
+  const { colors, fontFamily } = theme;
+
+  return StyleSheet.create({
+    content: {
+      padding: spacing.lg,
+      paddingBottom: spacing.xxl,
+      gap: spacing.lg,
+    },
+    back: {
+      alignSelf: 'flex-start',
+    },
+    backText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.accent,
+      fontFamily,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      gap: spacing.sm,
+    },
+    flag: {
+      width: '100%',
+      height: 160,
+      borderRadius: radius.md,
+      backgroundColor: colors.placeholder,
+      marginBottom: spacing.sm,
+    },
+    placeholder: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    placeholderText: {
+      fontSize: 20,
+      fontWeight: '700',
+      letterSpacing: 2,
+      color: colors.textFaint,
+      fontFamily,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+    },
+    titleBlock: {
+      flex: 1,
+      gap: 4,
+    },
+    title: {
+      fontSize: 26,
+      fontWeight: '700',
+      color: colors.text,
+      fontFamily,
+    },
+    code: {
+      fontSize: 13,
+      color: colors.textFaint,
+      letterSpacing: 1,
+      fontFamily,
+    },
+    favoriteStatus: {
+      fontSize: 12,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    favoriteStatusActive: {
+      color: colors.accent,
+      fontWeight: '600',
+    },
+    favoriteButton: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    favoriteButtonActive: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    favoriteButtonPending: {
+      opacity: 0.7,
+    },
+    favoriteButtonPressed: {
+      opacity: 0.5,
+    },
+    errorText: {
+      fontSize: 13,
+      color: colors.danger,
+      fontFamily,
+    },
+    description: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingTop: spacing.sm,
+    },
+    rowLabel: {
+      fontSize: 13,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    rowValue: {
+      flex: 1,
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.text,
+      textAlign: 'right',
+      fontFamily,
+    },
+    state: {
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.xxl,
+    },
+    stateTitle: {
+      fontSize: 17,
+      fontWeight: '600',
+      color: colors.text,
+      fontFamily,
+    },
+    stateText: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.textMuted,
+      textAlign: 'center',
+      fontFamily,
+    },
+    action: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.accent,
+      fontFamily,
+    },
+    primaryButton: {
+      marginTop: spacing.sm,
+      backgroundColor: colors.accent,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md,
+    },
+    primaryButtonText: {
+      color: colors.onAccent,
+      fontWeight: '600',
+      fontSize: 15,
+      fontFamily,
+    },
+  });
+}

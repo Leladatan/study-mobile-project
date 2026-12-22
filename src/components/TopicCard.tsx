@@ -1,8 +1,9 @@
 import { memo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatPopulation } from '../lib/format';
-import { colors, radius, spacing } from '../theme';
+import { radius, spacing, useAppTheme, useThemeStyles, type AppTheme } from '../theme';
 import { INCOME_NAMES, type Topic } from '../types/topic';
+import { FavoriteStar } from './FavoriteStar';
 
 export type TopicCardProps = {
   topic: Topic;
@@ -24,6 +25,8 @@ function TopicCardView({
   errorMessage,
 }: TopicCardProps) {
   const [flagFailed, setFlagFailed] = useState(false);
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const showFlag = topic.imageUrl !== undefined && !flagFailed;
   const toggleDisabled = onToggleFavorite === undefined || pending;
 
@@ -79,9 +82,17 @@ function TopicCardView({
             pressed && !toggleDisabled && styles.markPressed,
           ]}>
           {pending ? (
-            <ActivityIndicator size="small" color={favorite ? colors.surface : colors.accent} />
+            <ActivityIndicator
+              size="small"
+              color={favorite ? theme.colors.onAccent : theme.colors.accent}
+            />
           ) : (
-            <Text style={[styles.markIcon, favorite && styles.markIconActive]}>★</Text>
+            <FavoriteStar
+              selected={favorite}
+              color={theme.colors.textFaint}
+              activeColor={theme.colors.onAccent}
+              size={16}
+            />
           )}
         </Pressable>
       </View>
@@ -114,123 +125,126 @@ function TopicCardView({
 
 export const TopicCard = memo(TopicCardView);
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  cardFeatured: {
-    borderColor: colors.accent,
-    borderWidth: 2,
-  },
-  cardFavorite: {
-    borderColor: colors.accent,
-    backgroundColor: colors.accentSoft,
-  },
-  cardPressed: {
-    opacity: 0.6,
-  },
-  mark: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  markPending: {
-    opacity: 0.7,
-  },
-  markPressed: {
-    opacity: 0.5,
-  },
-  markIcon: {
-    fontSize: 16,
-    lineHeight: 18,
-    color: colors.textFaint,
-  },
-  markIconActive: {
-    color: colors.surface,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  flag: {
-    width: 56,
-    height: 38,
-    borderRadius: radius.sm,
-    backgroundColor: colors.placeholder,
-  },
-  flagFeatured: {
-    width: 72,
-    height: 48,
-  },
-  placeholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  placeholderText: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1,
-    color: colors.textFaint,
-  },
-  head: {
-    flex: 1,
-    gap: 2,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  titleFeatured: {
-    fontSize: 21,
-  },
-  capital: {
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  description: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.textMuted,
-  },
-  meta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  tag: {
-    flexShrink: 1,
-    backgroundColor: colors.accentSoft,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-  },
-  tagText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-  population: {
-    fontSize: 12,
-    color: colors.textFaint,
-  },
-  errorText: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#B91C1C',
-  },
-});
+function createStyles(theme: AppTheme) {
+  const { colors, fontFamily } = theme;
+
+  return StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    cardFeatured: {
+      borderColor: colors.accent,
+      borderWidth: 2,
+    },
+    cardFavorite: {
+      borderColor: colors.accent,
+      backgroundColor: colors.accentSoft,
+    },
+    cardPressed: {
+      opacity: 0.6,
+    },
+    mark: {
+      width: 32,
+      height: 32,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    markActive: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    markPending: {
+      opacity: 0.7,
+    },
+    markPressed: {
+      opacity: 0.5,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    flag: {
+      width: 56,
+      height: 38,
+      borderRadius: radius.sm,
+      backgroundColor: colors.placeholder,
+    },
+    flagFeatured: {
+      width: 72,
+      height: 48,
+    },
+    placeholder: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    placeholderText: {
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 1,
+      color: colors.textFaint,
+      fontFamily,
+    },
+    head: {
+      flex: 1,
+      gap: 2,
+    },
+    title: {
+      fontSize: 17,
+      fontWeight: '700',
+      color: colors.text,
+      fontFamily,
+    },
+    titleFeatured: {
+      fontSize: 21,
+    },
+    capital: {
+      fontSize: 13,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    description: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.textMuted,
+      fontFamily,
+    },
+    meta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    tag: {
+      flexShrink: 1,
+      backgroundColor: colors.accentSoft,
+      borderRadius: radius.sm,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 3,
+    },
+    tagText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.accent,
+      fontFamily,
+    },
+    population: {
+      fontSize: 12,
+      color: colors.textFaint,
+      fontFamily,
+    },
+    errorText: {
+      fontSize: 12,
+      lineHeight: 16,
+      color: colors.danger,
+      fontFamily,
+    },
+  });
+}

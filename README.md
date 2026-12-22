@@ -20,6 +20,12 @@
 - Добавляет геометку с координатами, временем и точностью.
 - Ставит одно напоминание на карточку; нажатие на уведомление открывает её.
 - Делится названием карточки и ссылкой через системное меню.
+- Следует системной светлой или тёмной теме и использует шрифт PT Sans с кириллицей.
+- Показывает короткий звук только после подтверждённого добавления в избранное;
+  звук отключается в настройках.
+- В избранном свайп открывает кнопку «Убрать из избранного», а та же команда
+  доступна обычной кнопкой без жеста.
+- Поддерживает reduced motion: декоративные анимации отключаются, управление остаётся.
 
 ![Карточка страны](assets/sprint-4-card.png)
 
@@ -35,16 +41,63 @@
 
 ## Стек
 
-- React Native 0.88, Expo SDK 58
-- Expo Router — навигация по структуре папок
-- Redux Toolkit + RTK Query — глобальное состояние и серверный кэш
-- `expo-image-picker`, `expo-location`, `expo-notifications`, `expo-file-system` — камера, геометка, напоминания и файлы
-- `@react-native-async-storage/async-storage` — метаданные карточки
-- TypeScript
-- ESLint с правилами `eslint-config-expo`
+- React Native 0.88.1, Expo SDK 58 (`expo 58.0.26`)
+- Expo Router `58.0.32` — навигация по структуре папок
+- Redux Toolkit `2.15.0` + RTK Query — глобальное состояние и серверный кэш
+- React Native Reanimated `4.7.1`, Worklets `0.13.3`, Gesture Handler `3.3.0` —
+  анимации и свайп
+- `expo-image-picker 58.0.10`, `expo-location 58.0.24`, `expo-notifications 58.1.11`,
+  `expo-file-system 58.0.17` — камера, геометка, напоминания и файлы
+- `expo-font 58.0.12`, `expo-splash-screen 58.0.15`, `expo-audio 58.0.12`,
+  `expo-asset 58.0.21`, `expo-system-ui 58.0.7` — шрифт, splash screen, звук,
+  ресурсы и системный фон.
+- `@react-native-async-storage/async-storage 2.2.0` — метаданные карточки и настройки
+- TypeScript, ESLint с правилами `eslint-config-expo`
 
 Сеть по-прежнему на `fetch` внутри `transportService`. RTK Query вызывает `apiManager`,
 а не обходит его через `fetchBaseQuery`.
+
+## Ресурсы и лицензии
+
+Локальные ресурсы лежат в `assets/brand`, `assets/fonts`, `assets/images` и `assets/audio`.
+Суммарный размер добавленных ресурсов — **506 845 байт** (около 495 КБ), это меньше
+учебного бюджета 3 МБ.
+
+| Файл | Автор и источник | Лицензия | Атрибуция | Размер |
+| --- | --- | --- | --- | --- |
+| `assets/brand/icon.png` | Учебный проект WorldDex, подготовлено для работы | MIT репозитория | не требуется | 9 782 Б |
+| `assets/brand/adaptive-foreground.png` | Учебный проект WorldDex, подготовлено для работы | MIT репозитория | не требуется | 10 701 Б |
+| `assets/brand/splash.png` | Учебный проект WorldDex, подготовлено для работы | MIT репозитория | не требуется | 4 555 Б |
+| `assets/images/empty-favorites.png` | Учебный проект WorldDex, подготовлено для работы | MIT репозитория | не требуется | 4 390 Б |
+| `assets/audio/favorite-added.wav` | Учебный проект WorldDex, сгенерировано для работы | MIT репозитория | не требуется | 30 032 Б |
+| `assets/fonts/PT_Sans-Web-Regular.ttf` | ParaType, [Google Fonts / PT Sans](https://github.com/google/fonts/tree/main/ofl/ptsans) | SIL OFL 1.1 | не требуется, текст лицензии в `assets/fonts/OFL.txt` | 442 960 Б |
+| `assets/fonts/OFL.txt` | ParaType | SIL OFL 1.1 | — | 4 425 Б |
+
+Размеры до подготовки: собственные изображения и звук созданы сразу в конечном виде;
+шрифт скачан без пересборки. Неиспользуемые старые иконки, splash и генератор удалены.
+
+Веб-экспорт `npx expo export --platform web` занимает около 3,4 МБ (`3 419 917` Б по
+`dist`). Он больше суммы ресурсов, потому что включает JS-бандл, React Native Web,
+Reanimated, Gesture Handler, каталог и остальные модули. Нативная release-сборка
+показывает другой размер: в неё входят Hermes-байткод и только выбранные ресурсы.
+Нативный артефакт для замера собирается командой из раздела «Запуск».
+
+## Тема, звук и доступность
+
+- Токены цветов, отступов, радиусов и типографики — в `src/theme.ts`. Светлая и тёмная
+  палитры выбираются через `useColorScheme`; навигация и `StatusBar` следуют теме.
+- Шрифт загружается через `useFonts`. `SplashScreen.preventAutoHideAsync()` вызван на
+  уровне модуля, `hideAsync()` — после готовности шрифта или ошибки. При ошибке
+  используется системный шрифт, каталог не удерживает splash.
+- Настройка звука хранится отдельно, в `rmp-settings:v1`, начальное значение — выключено.
+  Короткий сигнал играет только после подтверждённого добавления в избранное;
+  optimistic-обновление, rollback, удаление и открытие экрана звук не запускают.
+  Одно подтверждение ограничено частотой и не озвучивается повторно.
+- Включение и проверка звука — на вкладке «Настройки». Ошибка чтения или записи показывает
+  сообщение, при повреждённом JSON звук безопасно выключается.
+- Действие удаления доступно свайпом, обычной кнопкой под строкой и скринридером.
+  `ReduceMotion.System` отключает декоративное увеличение, появление и layout-анимации;
+  смысл, статусы, ошибка и повтор остаются доступными.
 
 ## Запуск
 
@@ -65,6 +118,16 @@ npx expo run:android
 
 Первый запуск собирает нативное приложение и требует macOS для iOS или Android SDK.
 
+Устанавливаемая preview-сборка (APK для Android, internal distribution, без development client):
+
+```bash
+eas build --profile preview --platform android
+```
+
+Профиль `preview` описан в `eas.json`. Для iOS нужна подпись и зарегистрированное
+устройство; локальная iOS-сборка требует macOS. Итоговый icon, adaptive icon и splash
+screen проверяют в установленной release/preview-сборке, а не в Expo Go.
+
 Проект лежит в папке OneDrive, и после `npm install` Metro иногда падает с ошибкой
 `EINVAL: readlink`. В этом случае запускайте с очисткой кэша:
 
@@ -77,11 +140,12 @@ npx expo start --clear
 | Команда | Что делает |
 | --- | --- |
 | `npm start` | запускает Metro |
+| `npm run android` | собирает development build и запускает на Android |
+| `npm run ios` | собирает development build и запускает на iOS (нужна macOS) |
 | `npm run web` | открывает приложение в браузере |
-| `npm run android` | запускает на Android-эмуляторе |
 | `npm run typecheck` | проверяет типы |
 | `npm run lint` | запускает ESLint |
-| `npm test` | запускает тесты API, избранного и селекторов |
+| `npm test` | запускает тесты API, избранного, настроек и звука |
 | `npm run doctor` | проверяет конфигурацию Expo |
 | `npm run bench` | сравнивает скорость массива и `Set` |
 
@@ -164,6 +228,8 @@ build: в Expo Go используется адрес `exp://…/--/topic/JPN`.
 | Ответы API (список, карточка) | кэш RTK Query (`catalogApi`) | пока есть подписчики / до перезапуска | `queryFn` → `apiManager` |
 | Число и список избранного | selectors | вычисляются | не хранятся отдельно |
 | Фото, геометка, напоминание | AsyncStorage, `card-platform:v1:<id>` | между запусками | `useCardPlatform` → сервисы |
+| Звук и настройки | `settingsSlice`, AsyncStorage `rmp-settings:v1` | между запусками | `setSoundEnabledCommand` |
+| Анимация и раскрытие строки | Reanimated shared value, ref по id | до размонтирования | `FavoriteStar`, `FavoriteRow` |
 
 Флаг избранного — только `selected` в `favoritesSlice`. Избранное **не** пишется на диск:
 `favoriteDemoService.set` подтверждает операцию через 700 мс (для optimistic UI).
@@ -188,22 +254,28 @@ build: в Expo Go используется адрес `exp://…/--/topic/JPN`.
 ```
 worlddex/
 ├── app/                                 маршруты
-│   ├── _layout.tsx                      Redux Provider, Stack и уведомления
-│   ├── (tabs)/                          каталог, избранное, о приложении
+│   ├── _layout.tsx                      Redux Provider, тема, шрифт, splash, уведомления
+│   ├── (tabs)/                          каталог, избранное, настройки, о приложении
 │   └── topic/[id].tsx                   карточка
+├── assets/
+│   ├── brand/                           icon, adaptive foreground, splash
+│   ├── fonts/                           PT Sans и OFL.txt
+│   ├── images/                          пустое состояние
+│   └── audio/                           короткий звук
 ├── src/
 │   ├── store/                           configureStore, typed hooks
 │   ├── features/
 │   │   ├── catalog/
 │   │   │   ├── api/catalogApi.ts        RTK Query → apiManager
 │   │   │   └── model/catalogUiSlice.ts  поиск, регион, page, scroll
-│   │   ├── favorites/                   slice, команда, selectors
+│   │   ├── favorites/                   slice, команда, feedback, selectors
+│   │   ├── settings/                    звук, AsyncStorage, звуковой контроллер
 │   │   └── platform/                    модель, AsyncStorage, сервисы, уведомления
 │   ├── hooks/                           useCatalog, useTopic, useCardPlatform
 │   ├── api/                             apiManager, countriesApi, DTO
 │   ├── shared/api/                      transportService, logger, errors
-│   ├── screens/                         Catalog, Favorites, Topic, About
-│   ├── components/                      TopicCard, PlatformSection, фильтры
+│   ├── screens/                         Catalog, Favorites, Topic, Settings, About
+│   ├── components/                      TopicCard, PlatformSection, FavoriteStar, фильтры
 │   ├── types/  data/  theme.ts
 ├── docs/
 └── reports/
@@ -215,6 +287,7 @@ worlddex/
 | --- | --- |
 | `/` | каталог |
 | `/favorites` | избранное |
+| `/settings` | настройки звука и доступности |
 | `/about` | о приложении |
 | `/topic/JPN` | карточка страны |
 | любой другой | «Такой страницы нет» |
@@ -247,6 +320,14 @@ worlddex/
 13. Нажать «Напомнить через 30 секунд» два раза подряд — в очереди одно напоминание.
 14. Открыть другую карточку и нажать на уведомление — откроется карточка из напоминания.
 15. Нажать «Поделиться» — откроется системное меню с названием и ссылкой.
+16. Открыть «Настройки», включить звук, добавить страну в избранное — прозвучит один сигнал.
+17. Отключить звук, вызвать ошибку добавления и добавить страну — будет rollback без сигнала.
+18. В избранном свайпнуть строку влево — откроется кнопка «Убрать из избранного»;
+    нажать на неё, затем повторить обычной кнопкой под строкой.
+19. Включить reduce motion и проверить, что увеличение звезды и анимации строк отключены,
+    а удаление и повтор работают.
+20. Переключить системную тему — экраны каталога, карточки, избранного и настроек меняют палитру.
+21. Отключить звук и проверить, что уведомление, фото и геометка Sprint 6 продолжают работать.
 
 Полный протокол с фактическими результатами — в [docs/test-matrix.md](docs/test-matrix.md).
 
@@ -259,6 +340,7 @@ worlddex/
 - [Навигация](docs/navigation.md)
 - [Протокол проверок](docs/test-matrix.md)
 - [Sprint 6](docs/sprint-6.md)
+- [Sprint 7](docs/sprint-7.md)
 - [Среда разработки](docs/environment.md)
 - [Git-процесс](docs/git-workflow.md)
 - [Ретроспектива](docs/retrospective.md)
