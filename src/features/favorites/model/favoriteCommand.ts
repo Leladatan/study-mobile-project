@@ -1,6 +1,7 @@
 import { nanoid } from '@reduxjs/toolkit';
 import type { AppDispatch, RootState } from '../../../store/store';
 import { favoriteDemoService } from '../api/favoriteDemoService';
+import { emitFavoriteConfirmed } from './favoriteFeedback';
 import { failed, started, succeeded } from './favoritesSlice';
 
 export const toggleFavorite = (id: string) => {
@@ -16,6 +17,7 @@ export const toggleFavorite = (id: string) => {
     try {
       await favoriteDemoService.set(id, next);
       dispatch(succeeded({ id, requestId }));
+      emitFavoriteConfirmed({ id, requestId, added: next });
     } catch {
       dispatch(
         failed({

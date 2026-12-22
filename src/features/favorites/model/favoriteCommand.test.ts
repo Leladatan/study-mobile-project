@@ -6,11 +6,13 @@ import catalogUiReducer from '../../catalog/model/catalogUiSlice';
 import { favoriteDemoService } from '../api/favoriteDemoService';
 import { toggleFavorite } from './favoriteCommand';
 import favoritesReducer from './favoritesSlice';
+import settingsReducer from '../../settings/model/settingsSlice';
 
 function createTestStore() {
   return configureStore({
     reducer: {
       favorites: favoritesReducer,
+      settings: settingsReducer,
       catalogUi: catalogUiReducer,
       [catalogApi.reducerPath]: catalogApi.reducer,
     },

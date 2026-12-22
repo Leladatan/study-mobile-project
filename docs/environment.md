@@ -26,6 +26,14 @@
 | `react-native-screens` | 4.30.1 | нативные экраны |
 | `expo-linking` | 58.0.17 | прямые ссылки |
 | `expo-constants` | 58.0.16 | конфигурация приложения |
+| `expo-font` | 58.0.12 | загрузка PT Sans |
+| `expo-splash-screen` | 58.0.15 | splash screen |
+| `expo-audio` | 58.0.12 | короткий звук |
+| `expo-asset` | 58.0.21 | peer-зависимость expo-audio и статические ресурсы |
+| `expo-system-ui` | 58.0.7 | системный фон и userInterfaceStyle на Android |
+| `react-native-reanimated` | 4.7.1 | анимации и layout списка |
+| `react-native-gesture-handler` | 3.3.0 | свайп в избранном |
+| `react-native-worklets` | 0.13.3 | worklets для Reanimated 4 |
 | `expo-image-picker` | ~58.0.10 | камера и выбор фото |
 | `expo-location` | ~58.0.24 | геометка |
 | `expo-notifications` | ~58.1.11 | локальные напоминания |
@@ -44,7 +52,10 @@
 
 Камера, геолокация и локальные уведомления требуют нативных модулей. В Expo Go на iPhone они
 работают, но схема `worlddex://` и итоговые `Info.plist` / `AndroidManifest.xml` проверяются
-только в development build.
+только в development build. Ресурсы Sprint 7 (иконка, adaptive icon, splash, шрифт, звук)
+и свайп/жесты также требуют preview или release сборки; профиль `preview` описан в `eas.json`.
+
+Звуковой контроллер на web отключён: статический экспорт не вызывает аудио-хук на сервере.
 
 Проект создан командой:
 
@@ -66,8 +77,8 @@ npx create-expo-app@latest worlddex --template blank-typescript
 | --- | --- | --- |
 | Типы | `npm run typecheck` | без ошибок |
 | Линтер | `npm run lint` | 0 ошибок, 0 предупреждений |
-| Тесты | `npm test` | 62 теста проходят |
-| Конфигурация Expo | `npm run doctor` | проверяется командой |
+| Тесты | `npm test` | 74 теста проходят |
+| Конфигурация Expo | `npx expo-doctor` | проверяется командой |
 
 Тесты запускаются через `tsx`, потому что исходники импортируются без расширения `.ts`,
 как того требует сборщик Metro, а Node такие импорты сам не разрешает.

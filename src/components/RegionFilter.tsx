@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { colors, radius, spacing } from '../theme';
+import { radius, spacing, useThemeStyles, type AppTheme } from '../theme';
 import type { RegionOption } from '../hooks/useCatalog';
 import type { RegionCode } from '../types/topic';
 
@@ -19,6 +19,8 @@ function Chip({
   active: boolean;
   onPress: () => void;
 }) {
+  const styles = useThemeStyles(createStyles);
+
   return (
     <Pressable
       onPress={onPress}
@@ -33,6 +35,8 @@ function Chip({
 }
 
 function RegionFilterView({ regions, selected, onSelect }: RegionFilterProps) {
+  const styles = useThemeStyles(createStyles);
+
   return (
     <ScrollView
       horizontal
@@ -54,32 +58,37 @@ function RegionFilterView({ regions, selected, onSelect }: RegionFilterProps) {
 
 export const RegionFilter = memo(RegionFilterView);
 
-const styles = StyleSheet.create({
-  row: {
-    gap: spacing.sm,
-    paddingRight: spacing.lg,
-  },
-  chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
-  },
-  chipTextActive: {
-    color: colors.surface,
-  },
-});
+function createStyles(theme: AppTheme) {
+  const { colors, fontFamily } = theme;
+
+  return StyleSheet.create({
+    row: {
+      gap: spacing.sm,
+      paddingRight: spacing.lg,
+    },
+    chip: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    chipActive: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+    chipText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textMuted,
+      fontFamily,
+    },
+    chipTextActive: {
+      color: colors.onAccent,
+    },
+  });
+}

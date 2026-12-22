@@ -3,19 +3,19 @@
     "name": "WorldDex",
     "slug": "worlddex",
     "description": "Мобильный справочник стран мира: столица, регион, уровень дохода, население и флаг по данным World Bank Open Data.",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/brand/icon.png",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.leladata.worlddex"
     },
     "android": {
+      "package": "com.leladata.worlddex",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "backgroundColor": "#F4F7FA"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -42,7 +42,26 @@
           "locationWhenInUsePermission": "Геолокация нужна, чтобы добавить геометку к карточке."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F7FA"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

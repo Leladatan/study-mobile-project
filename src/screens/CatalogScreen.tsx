@@ -24,7 +24,7 @@ import {
   selectIsFavoritePending,
 } from '../features/favorites/model/selectors';
 import { useCatalog } from '../hooks/useCatalog';
-import { colors, radius, spacing, tabBarSpace } from '../theme';
+import { radius, spacing, tabBarSpace, useAppTheme, useThemeStyles, type AppTheme } from '../theme';
 import type { Topic } from '../types/topic';
 
 export type CatalogScreenProps = {
@@ -58,6 +58,8 @@ function CatalogTopicCard({
 }
 
 export function CatalogScreen({ onOpen }: CatalogScreenProps) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const {
     query,
     setQuery,
@@ -95,6 +97,7 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
   );
 
   const keyExtractor = useCallback((item: Topic) => item.id, []);
+  const renderSeparator = useCallback(() => <View style={styles.separator} />, [styles]);
 
   const insets = useSafeAreaInsets();
 
@@ -195,7 +198,7 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
     if (status === 'loading') {
       return (
         <View style={styles.state}>
-          <ActivityIndicator color={colors.accent} />
+          <ActivityIndicator color={theme.colors.accent} />
           <Text style={styles.stateText}>Загружаем справочник…</Text>
         </View>
       );
@@ -251,7 +254,7 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
     if (loadingMore) {
       return (
         <View style={styles.footer}>
-          <ActivityIndicator color={colors.accent} />
+          <ActivityIndicator color={theme.colors.accent} />
           <Text style={styles.footerText}>Загружаем ещё…</Text>
         </View>
       );
@@ -300,7 +303,7 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
       ListHeaderComponent={header ?? undefined}
       ListEmptyComponent={listEmpty ?? undefined}
       ListFooterComponent={footer ?? undefined}
-      ItemSeparatorComponent={Separator}
+      ItemSeparatorComponent={renderSeparator}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg }]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -312,11 +315,10 @@ export function CatalogScreen({ onOpen }: CatalogScreenProps) {
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
-}
+function createStyles(theme: AppTheme) {
+  const { colors, fontFamily } = theme;
 
-const styles = StyleSheet.create({
+  return StyleSheet.create({
   content: {
     padding: spacing.lg,
     paddingBottom: tabBarSpace,
@@ -330,10 +332,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
     letterSpacing: -0.6,
+    fontFamily,
   },
   tagline: {
     fontSize: 15,
     color: colors.textMuted,
+    fontFamily,
   },
   demo: {
     gap: spacing.xs,
@@ -349,16 +353,19 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     color: colors.accent,
+    fontFamily,
   },
   demoText: {
     fontSize: 13,
     lineHeight: 18,
     color: colors.textMuted,
+    fontFamily,
   },
   demoAction: {
     fontSize: 13,
     fontWeight: '600',
     color: colors.accent,
+    fontFamily,
   },
   statusRow: {
     flexDirection: 'row',
@@ -373,6 +380,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     color: colors.textFaint,
     textTransform: 'uppercase',
+    fontFamily,
   },
   actions: {
     flexDirection: 'row',
@@ -383,11 +391,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: colors.text,
+    fontFamily,
   },
   action: {
     fontSize: 13,
     fontWeight: '600',
     color: colors.accent,
+    fontFamily,
   },
   hint: {
     backgroundColor: colors.surface,
@@ -400,6 +410,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: colors.textMuted,
+    fontFamily,
   },
   separator: {
     height: spacing.md,
@@ -418,12 +429,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text,
     textAlign: 'center',
+    fontFamily,
   },
   stateText: {
     fontSize: 14,
     lineHeight: 20,
     color: colors.textMuted,
     textAlign: 'center',
+    fontFamily,
   },
   primaryButton: {
     marginTop: spacing.sm,
@@ -436,9 +449,10 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   primaryButtonText: {
-    color: colors.surface,
+    color: colors.onAccent,
     fontWeight: '600',
     fontSize: 15,
+    fontFamily,
   },
   footer: {
     alignItems: 'center',
@@ -449,5 +463,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textMuted,
     textAlign: 'center',
+    fontFamily,
   },
-});
+  });
+}
